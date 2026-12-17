@@ -2,16 +2,3 @@
 
 @source '../../../../app/Filament/Admin/**/*';
 @source '../../../../resources/views/filament/admin/**/*';
-
-.fi-wi-stats-overview-stat {
-    padding-bottom: 3.75rem;
-}
-
-.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart {
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
-}
-
-.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart > canvas {
-    height: 2.75rem;
-}
