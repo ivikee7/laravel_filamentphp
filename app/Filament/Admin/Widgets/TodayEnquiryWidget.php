@@ -15,11 +15,18 @@ class TodayEnquiryWidget extends StatsOverviewWidget
 
     protected function getStats(): array
     {
+        $todayStart = Carbon::today()->startOfDay();
+        $todayEnd = Carbon::today()->endOfDay();
+
         $thisMonthStart = Carbon::now()->startOfMonth();
         $thisMonthEnd = Carbon::now()->endOfMonth();
 
         $lastMonthStart = $thisMonthStart->copy()->subMonth();
         $lastMonthEnd = $lastMonthStart->copy()->endOfMonth();
+
+        $todayCount = Enquiry::query()
+            ->whereBetween('created_at', [$todayStart, $todayEnd])
+            ->count();
 
         $thisMonthCount = Enquiry::query()
             ->whereBetween('created_at', [$thisMonthStart, $thisMonthEnd])
@@ -36,7 +43,7 @@ class TodayEnquiryWidget extends StatsOverviewWidget
 
         $isPositive = $percentageChange >= 0;
         $trendIcon = $isPositive ? 'heroicon-m-arrow-trending-up' : 'heroicon-m-arrow-trending-down';
-        $trendDescription = ($isPositive ? '+' : '') . $percentageChange . '% vs last month (' . $lastMonthCount . ')';
+        $trendDescription = "This month: {$thisMonthCount} (" . ($isPositive ? '+' : '') . "{$percentageChange}% vs last month: {$lastMonthCount})";
         $color = $isPositive ? 'success' : 'danger';
 
         $chartData = [];
@@ -49,7 +56,7 @@ class TodayEnquiryWidget extends StatsOverviewWidget
         }
 
         return [
-            Stat::make("This Month's Enquiries", $thisMonthCount)
+            Stat::make("Today's Enquiries", $todayCount)
                 ->description($trendDescription)
                 ->descriptionIcon($trendIcon)
                 ->color($color)
