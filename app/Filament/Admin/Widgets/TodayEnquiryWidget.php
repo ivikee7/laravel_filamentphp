@@ -46,14 +46,10 @@ class TodayEnquiryWidget extends StatsOverviewWidget
         $trendDescription = "This month: {$thisMonthCount} (" . ($isPositive ? '+' : '') . "{$percentageChange}% vs last month: {$lastMonthCount})";
         $color = $isPositive ? 'success' : 'danger';
 
-        $chartData = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $monthStart = $thisMonthStart->copy()->subMonths($i);
-            $monthEnd = $monthStart->copy()->endOfMonth();
-            $chartData[] = Enquiry::query()
-                ->whereBetween('created_at', [$monthStart, $monthEnd])
-                ->count();
-        }
+        $chartData = [
+            $lastMonthCount,
+            $thisMonthCount,
+        ];
 
         return [
             Stat::make("Today's Enquiries", $todayCount)
