@@ -49,10 +49,19 @@ class TodayAdmissionWidget extends StatsOverviewWidget
         $trendDescription = "This month: {$thisMonthCount} (" . ($isPositive ? '+' : '') . "{$percentageChange}% vs last month: {$lastMonthCount})";
         $color = $isPositive ? 'success' : 'danger';
 
-        $chartData = [
-            $lastMonthCount,
-            $thisMonthCount,
-        ];
+        $chartStart = Carbon::today()->subDays(29)->startOfDay();
+        $dailyCounts = User::query()
+            ->has('student')
+            ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->whereBetween('created_at', [$chartStart, $todayEnd])
+            ->groupByRaw('DATE(created_at)')
+            ->pluck('count', 'date');
+
+        $chartData = [];
+        for ($i = 29; $i >= 0; $i--) {
+            $date = Carbon::today()->subDays($i)->toDateString();
+            $chartData[] = (int) ($dailyCounts[$date] ?? 0);
+        }
 
         return [
             Stat::make("Today's Admissions", $todayCount)
